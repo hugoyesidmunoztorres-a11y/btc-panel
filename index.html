@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel BTC</title>
+<style>
+:root{--fondo:#10161f;--panel:#18212d;--linea:#2a3646;--texto:#e9e5da;--tenue:#8d98a8;
+--sube:#4fc3a1;--baja:#ee7b63;--lado:#d9b45a}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h2{font-size:1rem;font-weight:600;margin:32px 0 10px;color:var(--tenue);letter-spacing:.02em}
+.num,td,th{font-variant-numeric:tabular-nums}
+#entrada{max-width:340px;margin:18vh auto 0;padding:0 16px}
+#entrada h1{font-size:1.4rem;margin:0 0 6px}
+#entrada p{color:var(--tenue);margin:0 0 16px}
+input[type=password]{width:100%;padding:12px;border-radius:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:inherit}
+button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--texto);color:var(--fondo);font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lado);outline-offset:2px}
+label.rec{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tenue);font-size:.9rem}
+#error{color:var(--baja);min-height:1.4em;margin-top:10px;font-size:.95rem}
+.hero{padding:8px 0 4px}
+.sesgo{font-size:clamp(2.6rem,12vw,4.5rem);font-weight:800;line-height:1;margin:0}
+.alcista{color:var(--sube)}.bajista{color:var(--baja)}.lateral{color:var(--lado)}
+.sub{color:var(--tenue);margin:8px 0 0}
+.precio{font-size:1.5rem;margin:14px 0 0}
+.aviso{background:#3a2c14;border:1px solid #6b5420;color:#f1d58f;padding:10px 12px;border-radius:8px;margin:16px 0}
+.demo{background:#26303f;border:1px solid var(--linea);color:var(--tenue);padding:8px 12px;border-radius:8px;margin:0 0 14px;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:8px;overflow:hidden}
+.grid div{background:var(--panel);padding:10px 12px}
+.grid small{display:block;color:var(--tenue);font-size:.8rem}
+.tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--linea);white-space:nowrap}
+th{color:var(--tenue);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+.vacio{color:var(--tenue);padding:12px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px}
+select{background:var(--panel);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:6px 10px;font:inherit;font-size:.9rem}
+.nota{color:var(--tenue);font-size:.85rem;margin-top:8px}
+footer{margin-top:40px;color:var(--tenue);font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="entrada">
+  <h1>Panel BTC</h1>
+  <p>Escribe la contraseña para ver los datos.</p>
+  <input id="clave" type="password" autocomplete="current-password" aria-label="Contraseña">
+  <label class="rec"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
+  <button id="entrar" type="button">Entrar</button>
+  <div id="error" role="alert"></div>
+</div>
+
+<main id="panel" hidden></main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const num = (n, d = 0) => (n === null || n === undefined || n === "" || isNaN(n)) ? "-" :
+  Number(n).toLocaleString("es-CO", {maximumFractionDigits: d, minimumFractionDigits: d});
+const fecha = f => {
+  const d = new Date(f);
+  return isNaN(d) ? esc(f || "-") :
+    d.toLocaleString("es-CO", {timeZone: "America/Bogota", day: "2-digit", month: "short",
+                               hour: "2-digit", minute: "2-digit", hour12: false});
+};
+const ladoTxt = l => l === 1 ? "Largo" : l === -1 ? "Corto" : "-";
+const ladoCls = l => l === 1 ? "alcista" : l === -1 ? "bajista" : "";
+
+async function descifrar(env, clave) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave),
+    "PBKDF2", false, ["deriveKey"]);
+  const llave = await crypto.subtle.deriveKey(
+    {name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256"},
+    base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const buf = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(env.iv)}, llave, b64(env.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function tabla(cols, filas, vacio) {
+  if (!filas.length) return `<div class="vacio">${vacio}</div>`;
+  const cab = cols.map(c => `<th>${c[0]}</th>`).join("");
+  const cuerpo = filas.map(f => "<tr>" + cols.map(c => `<td>${c[1](f)}</td>`).join("") + "</tr>").join("");
+  return `<div class="tabla"><table><thead><tr>${cab}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
+}
+
+function pintar(d) {
+  const u = d.ultimo || {};
+  const horas = (Date.now() - new Date(d.actualizado)) / 36e5;
+  let h = "";
+  if (d.demo) h += `<div class="demo">Datos de ejemplo para probar la página. Los reales llegan cuando conectemos el bot.</div>`;
+  if (horas > 3) h += `<div class="aviso">Los datos tienen más de ${Math.floor(horas)} horas. Revisa que el bot siga corriendo en GitHub.</div>`;
+
+  h += `<section class="hero">
+    <p class="sesgo ${esc(u.sesgo)}">${esc((u.sesgo || "sin dato").toUpperCase())}</p>
+    <p class="sub">${esc(u.motivo)}</p>
+    <p class="precio num">BTC ${num(u.precio)} <span class="sub">(cierre de 1h)</span></p>
+    <p class="sub">Actualizado: ${fecha(d.actualizado)}</p>
+  </section>`;
+
+  h += `<h2>Señal de entrada ahora</h2>`;
+  h += u.senal ? `<p>${esc(u.senal)}</p>` : `<p class="sub">Sin señal de entrada.</p>`;
+
+  h += `<h2>Indicadores</h2><div class="grid num">
+    <div><small>ADX 12h</small>${num(u.adx12)}</div>
+    <div><small>ADX 4h</small>${num(u.adx4)}</div>
+    <div><small>ADX 1h</small>${num(u.adx1)}</div>
+    <div><small>RSI 1h</small>${num(u.rsi1)}</div>
+    <div><small>Rango 4h</small>${num(u.rango_bajo)} - ${num(u.rango_alto)}</div>
+    <div><small>Funding</small>${u.funding === null || u.funding === undefined ? "-" : num(u.funding * 100, 4) + "%"}</div>
+    <div><small>OI 24h</small>${u.oi24 === null || u.oi24 === undefined ? "-" : num(u.oi24 * 100, 1) + "%"}</div>
+  </div>`;
+  if (u.avisos && u.avisos.length) h += `<p class="nota">Cuidado: ${esc(u.avisos.join(", "))}</p>`;
+
+  h += `<h2>Operaciones abiertas (4h)</h2>` + tabla([
+    ["Variante", f => esc(f.variante)],
+    ["Lado", f => `<span class="${ladoCls(f.lado)}">${ladoTxt(f.lado)}</span>`],
+    ["Entrada", f => num(f.entrada)],
+    ["Stop", f => num(f.stop)],
+    ["Desde", f => fecha(f.fecha_entrada)]
+  ], d.abiertas || [], "No hay operaciones abiertas.");
+
+  h += `<div class="barra"><h2>Historial de señales (1h)</h2>
+    <select id="filtro" aria-label="Filtrar señales"><option value="">Todas</option>
+    <option value="1">Largos</option><option value="-1">Cortos</option></select></div>
+    <div id="senales"></div>`;
+
+  const cer = d.cerradas || [];
+  const r = cer.reduce((a, f) => a + (Number(f.r_neto) || 0), 0);
+  h += `<h2>Operaciones cerradas (4h)</h2>` + tabla([
+    ["Variante", f => esc(f.variante)],
+    ["Lado", f => `<span class="${ladoCls(Number(f.lado))}">${ladoTxt(Number(f.lado))}</span>`],
+    ["Entrada", f => num(f.entrada)],
+    ["Salida", f => num(f.salida)],
+    ["Motivo", f => esc(f.motivo)],
+    ["Resultado (R)", f => num(f.r_neto, 2)],
+    ["Cierre", f => fecha(f.fecha_salida)]
+  ], cer, "Aún no hay operaciones cerradas.");
+  if (cer.length) h += `<p class="nota">${cer.length} operaciones, suma ${num(r, 2)} R. ${cer.length < 30 ? "Son muy pocas para sacar conclusiones." : ""} R = veces el riesgo inicial.</p>`;
+
+  h += `<footer>Herramienta informativa, no es asesoría financiera. El riesgo de tus decisiones es tuyo.</footer>`;
+  $("#panel").innerHTML = h;
+
+  const sen = d.senales || [];
+  const dibujar = () => {
+    const v = $("#filtro").value;
+    const f = sen.filter(s => !v || String(s.lado) === v).slice().reverse().slice(0, 100);
+    $("#senales").innerHTML = tabla([
+      ["Fecha", s => fecha(s.fecha)],
+      ["Lado", s => `<span class="${ladoCls(s.lado)}">${ladoTxt(s.lado)}</span>`],
+      ["Tipo", s => esc(s.tipo)],
+      ["Confianza", s => esc(s.confianza)],
+      ["Entrada", s => num(s.entrada)],
+      ["Stop", s => num(s.stop)],
+      ["Obj. 1", s => num(s.obj1)],
+      ["Obj. 2", s => num(s.obj2)]
+    ], f, "Todavía no hay señales guardadas.");
+  };
+  $("#filtro").addEventListener("change", dibujar);
+  dibujar();
+}
+
+async function entrar(clave, guardar) {
+  $("#error").textContent = "";
+  let env;
+  try {
+    const r = await fetch("datos.enc.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error();
+    env = await r.json();
+  } catch (e) {
+    $("#error").textContent = "No pude cargar los datos. Intenta de nuevo en unos minutos.";
+    return;
+  }
+  try {
+    const datos = await descifrar(env, clave);
+    try { guardar ? localStorage.setItem("clave_btc", clave) : null; } catch (e) {}
+    $("#entrada").hidden = true;
+    $("#panel").hidden = false;
+    pintar(datos);
+  } catch (e) {
+    try { localStorage.removeItem("clave_btc"); } catch (e2) {}
+    $("#error").textContent = "Contraseña incorrecta.";
+  }
+}
+
+$("#entrar").addEventListener("click", () => entrar($("#clave").value, $("#recordar").checked));
+$("#clave").addEventListener("keydown", e => { if (e.key === "Enter") $("#entrar").click(); });
+try {
+  const g = localStorage.getItem("clave_btc");
+  if (g) entrar(g, true);
+} catch (e) {}
+</script>
+</body>
+</html>
