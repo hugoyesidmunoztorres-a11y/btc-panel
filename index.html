@@ -38,10 +38,16 @@ label.rec{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--te
 .precio{font-size:1.5rem;margin:12px 0 0}
 .aviso{background:#3a2c14;border:1px solid #6b5420;color:#f1d58f;padding:10px 12px;border-radius:8px;margin:16px 0}
 .demo{background:#26303f;border:1px solid var(--linea);color:var(--tenue);padding:8px 12px;border-radius:8px;margin:12px 0 0;font-size:.9rem}
-.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
 .tarjeta small{display:block;color:var(--tenue);font-size:.8rem}
 .tarjeta b{font-size:1.25rem}
+.sem{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.02em}
+.sem.nd{color:var(--tenue)}
+.pt{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.fr{font-size:.85rem;margin-top:4px;line-height:1.35}
+.rg{font-size:.72rem;color:var(--tenue);margin-top:8px;line-height:1.35;border-top:1px solid var(--linea);padding-top:6px}
+.rapida{margin:2px 0 4px;font-weight:600}
 .med{height:4px;border-radius:2px;background:var(--linea);margin-top:8px;overflow:hidden}
 .med i{display:block;height:100%;background:var(--lado)}
 .tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:10px}
@@ -135,6 +141,79 @@ function tabla(cols, filas, vacio) {
 const medidor = (v, max) => `<div class="med"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></div>`;
 const tarjeta = (t, v, med) => `<div class="tarjeta"><small>${t}</small><b>${v}</b>${med || ""}</div>`;
 
+/* ---------- Lectura rápida de indicadores ---------- */
+const tarjetaSem = x => `<div class="tarjeta"><small>${x.t}</small><b>${x.val}</b>${x.med || ""}
+  <div class="sem ${x.c}"><span class="pt"></span>${x.et}: ${x.tx}</div>
+  <div class="fr">${x.fr}</div><div class="rg">${x.rg}</div></div>`;
+
+function lecturas() {
+  const u = D.ultimo || {}, sesgo = u.sesgo;
+  const nd = (t, et, rg) => ({t, val: "-", c: "nd", et, tx: "sin dato", fr: "", rg});
+  const dirSesgo = sesgo === "alcista" ? "alcista" : sesgo === "bajista" ? "bajista" : "lateral";
+  const adx = (t, v) => {
+    const rg = "Fuerte desde 25, moderada de 20 a 25, débil bajo 20";
+    if (v == null) return nd(t, "FUERZA", rg);
+    const f = v >= 25 ? "fuerte" : v >= 20 ? "moderada" : "débil";
+    return {t, val: num(v, 1), med: medidor(v, 60), c: f === "fuerte" ? dirSesgo : "lateral", et: "FUERZA", tx: f, rg,
+      fr: f === "fuerte" ? "Tendencia fuerte" + (sesgo === "alcista" ? " al alza." : sesgo === "bajista" ? " a la baja." : ".")
+        : f === "moderada" ? "Tendencia en formación." : "Sin tendencia clara: las señales pierden fiabilidad."};
+  };
+  const L = [adx("ADX 12h", u.adx12), adx("ADX 4h", u.adx4), adx("ADX 1h", u.adx1)];
+
+  const rsiRg = "Sobre 70 sobrecompra, 55 a 70 alcista, 45 a 55 neutral, 30 a 45 bajista, bajo 30 sobreventa";
+  const r = u.rsi1;
+  if (r == null) L.push(nd("RSI 1h", "LECTURA", rsiRg));
+  else {
+    const [c, tx, fr] = r > 70 ? ["bajista", "sobrecompra", "Subió muy rápido: riesgo de retroceso."]
+      : r >= 55 ? ["alcista", "alcista", "Impulso alcista."]
+      : r >= 45 ? ["lateral", "neutral", "Sin impulso claro."]
+      : r >= 30 ? ["bajista", "bajista", "Impulso bajista."]
+      : ["alcista", "sobreventa", "Cayó muy rápido: posible rebote."];
+    L.push({t: "RSI 1h", val: num(r), med: medidor(r, 100), c, et: "LECTURA", tx, fr, rg: rsiRg});
+  }
+
+  const rgRango = "Techo: tercio alto del rango. Piso: tercio bajo. Fuera del rango: ruptura";
+  const lo = u.rango_bajo, hi = u.rango_alto, px = u.precio;
+  const vRango = lo == null || hi == null ? "-" : num(lo) + " - " + num(hi);
+  if (lo == null || hi == null || px == null || hi <= lo) L.push({...nd("Rango 4h", "POSICIÓN", rgRango), val: vRango});
+  else {
+    const pos = (px - lo) / (hi - lo), pct = num(pos * 100) + "% del rango. ";
+    const [c, tx, fr] = px > hi ? ["alcista", "ruptura alcista", "El precio superó el techo del rango de 4h."]
+      : px < lo ? ["bajista", "ruptura bajista", "El precio perdió el piso del rango de 4h."]
+      : pos >= 2 / 3 ? ["bajista", "cerca del techo", pct + "Resistencia cerca: puede frenarse o romper."]
+      : pos <= 1 / 3 ? ["alcista", "cerca del piso", pct + "Soporte cerca: puede rebotar, o romper si lo pierde."]
+      : ["lateral", "en el medio", pct + "Lejos de ambos extremos."];
+    L.push({t: "Rango 4h", val: vRango, c, et: "POSICIÓN", tx, fr, rg: rgRango});
+  }
+
+  const rgF = "Extremo desde 0,03% o -0,03%. Normal: cerca de 0";
+  if (u.funding == null) L.push(nd("Funding", "LECTURA", rgF));
+  else {
+    const f = u.funding * 100;
+    const [c, tx, fr] = f >= 0.03 ? ["bajista", "largos cargados", "Muchos largos apalancados: riesgo de caída brusca."]
+      : f <= -0.03 ? ["alcista", "cortos cargados", "Muchos cortos apalancados: riesgo de rebote brusco."]
+      : ["lateral", "neutral", "Sin exceso de apalancamiento."];
+    L.push({t: "Funding", val: num(f, 4) + "%", c, et: "LECTURA", tx, fr, rg: rgF});
+  }
+
+  const rgO = "Relevante desde ±2%, extremo desde ±8%. Se cruza con el precio de las últimas 24 h";
+  if (u.oi24 == null) L.push(nd("OI 24h", "LECTURA", rgO));
+  else {
+    const cl = ((D.velas || {})["1h"] || []).map(v => v[4]);
+    const cp = cl.length >= 25 ? cl[cl.length - 1] / cl[cl.length - 25] - 1 : null;
+    const sube = cp !== null && cp >= 0.003, baja = cp !== null && cp <= -0.003;
+    const [c, tx, fr] = u.oi24 >= 0.02
+      ? (sube ? ["alcista", "confirma alza", "Entra dinero nuevo a favor del alza."]
+        : baja ? ["bajista", "confirma baja", "Entra dinero nuevo a favor de la baja."]
+        : ["lateral", "acumulando", "Sube el interés abierto sin dirección clara."])
+      : u.oi24 <= -0.02 ? ["lateral", "pierde fuerza", "Cierran posiciones: el movimiento pierde fuerza."]
+      : ["lateral", "sin cambio", "Cambio pequeño."];
+    L.push({t: "OI 24h", val: num(u.oi24 * 100, 1) + "%", c, et: "LECTURA", tx,
+      fr: fr + (cp !== null ? " Precio 24h: " + (cp > 0 ? "+" : "") + num(cp * 100, 1) + "%." : ""), rg: rgO});
+  }
+  return L;
+}
+
 /* ---------- Resumen ---------- */
 function pintarResumen() {
   const u = D.ultimo || {};
@@ -147,15 +226,12 @@ function pintarResumen() {
     <p class="precio num">BTC ${num(u.precio)} <span class="sub">(cierre de 1h)</span></p>
     <p class="sub">Actualizado: ${fecha(D.actualizado)}</p>`;
   h += `<h2>Señal de entrada ahora</h2>` + (u.senal ? `<p>${esc(u.senal)}</p>` : `<p class="sub">Sin señal de entrada.</p>`);
-  h += `<h2>Indicadores</h2><div class="tarjetas num">
-    ${tarjeta("ADX 12h", num(u.adx12), medidor(u.adx12, 60))}
-    ${tarjeta("ADX 4h", num(u.adx4), medidor(u.adx4, 60))}
-    ${tarjeta("ADX 1h", num(u.adx1), medidor(u.adx1, 60))}
-    ${tarjeta("RSI 1h", num(u.rsi1), medidor(u.rsi1, 100))}
-    ${tarjeta("Rango 4h", num(u.rango_bajo) + " - " + num(u.rango_alto))}
-    ${tarjeta("Funding", u.funding == null ? "-" : num(u.funding * 100, 4) + "%")}
-    ${tarjeta("OI 24h", u.oi24 == null ? "-" : num(u.oi24 * 100, 1) + "%")}
-  </div>`;
+  const lec = lecturas();
+  const cuenta = c => lec.filter(x => x.c === c).length;
+  h += `<h2>Indicadores</h2>
+    <p class="rapida">Lectura rápida: <span class="alcista">● ${cuenta("alcista")} al alza</span> · <span class="bajista">● ${cuenta("bajista")} a la baja</span> · <span class="lateral">● ${lec.length - cuenta("alcista") - cuenta("bajista")} neutrales</span></p>
+    <p class="nota" style="margin:0 0 10px">Es un conteo de reglas simples, no una predicción. Los indicadores a veces se contradicen.</p>
+    <div class="tarjetas num">${lec.map(tarjetaSem).join("")}</div>`;
   if (u.avisos && u.avisos.length) h += `<p class="nota">Cuidado: ${esc(u.avisos.join(", "))}</p>`;
   h += `<h2>Alertas abiertas</h2>` + tablaAbiertas();
   h += `<footer>Herramienta informativa, no es asesoría financiera. El riesgo de tus decisiones es tuyo.</footer>`;
