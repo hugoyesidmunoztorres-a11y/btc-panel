@@ -12,39 +12,55 @@
 html{color-scheme:dark}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
 padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h2{font-size:1rem;font-weight:600;margin:32px 0 10px;color:var(--tenue);letter-spacing:.02em}
+main{max-width:900px;margin:0 auto;padding:8px 16px 48px}
+h2{font-size:.95rem;font-weight:600;margin:28px 0 10px;color:var(--tenue);letter-spacing:.02em}
 .num,td,th{font-variant-numeric:tabular-nums}
 #entrada{max-width:340px;margin:18vh auto 0;padding:0 16px}
 #entrada h1{font-size:1.4rem;margin:0 0 6px}
 #entrada p{color:var(--tenue);margin:0 0 16px}
 input[type=password]{width:100%;padding:12px;border-radius:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:inherit}
-button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--texto);color:var(--fondo);font:inherit;font-weight:600;cursor:pointer}
+button{font:inherit;cursor:pointer}
+#entrar{margin-top:12px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--texto);color:var(--fondo);font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lado);outline-offset:2px}
 label.rec{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tenue);font-size:.9rem}
 #error{color:var(--baja);min-height:1.4em;margin-top:10px;font-size:.95rem}
-.hero{padding:8px 0 4px}
-.sesgo{font-size:clamp(2.6rem,12vw,4.5rem);font-weight:800;line-height:1;margin:0}
+.sup{position:sticky;top:0;z-index:5;background:rgba(16,22,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--linea)}
+.sup .in{max-width:900px;margin:0 auto;padding:10px 16px 0}
+.fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{font-weight:800;letter-spacing:.04em}
+.chip{padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;border:1px solid currentColor}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--tenue);padding:10px 4px;font-weight:600}
+.tabs button.on{color:var(--texto);border-color:var(--lado)}
 .alcista{color:var(--sube)}.bajista{color:var(--baja)}.lateral{color:var(--lado)}
-.sub{color:var(--tenue);margin:8px 0 0}
-.precio{font-size:1.5rem;margin:14px 0 0}
+.sesgo{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:800;line-height:1;margin:18px 0 0}
+.sub{color:var(--tenue);margin:6px 0 0}
+.precio{font-size:1.5rem;margin:12px 0 0}
 .aviso{background:#3a2c14;border:1px solid #6b5420;color:#f1d58f;padding:10px 12px;border-radius:8px;margin:16px 0}
-.demo{background:#26303f;border:1px solid var(--linea);color:var(--tenue);padding:8px 12px;border-radius:8px;margin:0 0 14px;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:8px;overflow:hidden}
-.grid div{background:var(--panel);padding:10px 12px}
-.grid small{display:block;color:var(--tenue);font-size:.8rem}
-.tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:8px}
+.demo{background:#26303f;border:1px solid var(--linea);color:var(--tenue);padding:8px 12px;border-radius:8px;margin:12px 0 0;font-size:.9rem}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
+.tarjeta small{display:block;color:var(--tenue);font-size:.8rem}
+.tarjeta b{font-size:1.25rem}
+.med{height:4px;border-radius:2px;background:var(--linea);margin-top:8px;overflow:hidden}
+.med i{display:block;height:100%;background:var(--lado)}
+.tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--linea);white-space:nowrap}
 th{color:var(--tenue);font-weight:500;background:var(--panel)}
 tr:last-child td{border-bottom:0}
-.vacio{color:var(--tenue);padding:12px}
+.vacio{color:var(--tenue);padding:14px}
 .barra{display:flex;justify-content:space-between;align-items:center;gap:12px}
 select{background:var(--panel);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:6px 10px;font:inherit;font-size:.9rem}
 .nota{color:var(--tenue);font-size:.85rem;margin-top:8px}
+.tf{display:flex;gap:6px;margin:14px 0 10px}
+.tf button{background:var(--panel);border:1px solid var(--linea);color:var(--tenue);border-radius:8px;padding:6px 14px;font-weight:600}
+.tf button.on{color:var(--fondo);background:var(--texto);border-color:var(--texto)}
+#caja{height:min(62vh,440px);min-height:300px;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:var(--panel)}
 footer{margin-top:40px;color:var(--tenue);font-size:.85rem}
 [hidden]{display:none!important}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
@@ -57,10 +73,26 @@ footer{margin-top:40px;color:var(--tenue);font-size:.85rem}
   <div id="error" role="alert"></div>
 </div>
 
-<main id="panel" hidden></main>
+<div id="app" hidden>
+  <header class="sup"><div class="in">
+    <div class="fila"><span class="marca">BTC</span><span id="chip" class="chip"></span>
+      <span id="topPrecio" class="num" style="margin-left:auto"></span></div>
+    <nav class="tabs" role="tablist">
+      <button data-t="resumen" class="on" role="tab">Resumen</button>
+      <button data-t="grafico" role="tab">Gráfico</button>
+      <button data-t="historial" role="tab">Historial</button>
+    </nav>
+  </div></header>
+  <main>
+    <section id="t-resumen"></section>
+    <section id="t-grafico" hidden></section>
+    <section id="t-historial" hidden></section>
+  </main>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
+const SUBE = "#4fc3a1", BAJA = "#ee7b63", LADO = "#d9b45a", OFF = 18000; // OFF: UTC-5 (Colombia) en segundos
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -68,18 +100,18 @@ const num = (n, d = 0) => (n === null || n === undefined || n === "" || isNaN(n)
   Number(n).toLocaleString("es-CO", {maximumFractionDigits: d, minimumFractionDigits: d});
 const fecha = f => {
   const d = new Date(f);
-  return isNaN(d) ? esc(f || "-") :
-    d.toLocaleString("es-CO", {timeZone: "America/Bogota", day: "2-digit", month: "short",
-                               hour: "2-digit", minute: "2-digit", hour12: false});
+  return isNaN(d) ? "-" : d.toLocaleString("es-CO", {timeZone: "America/Bogota", day: "2-digit",
+    month: "short", hour: "2-digit", minute: "2-digit", hour12: false});
 };
+const fmtR = r => (r === null || r === undefined || r === "" || isNaN(r)) ? "" : (Number(r) > 0 ? "+" : "") + num(r, 1) + "R";
 const ladoTxt = l => l === 1 ? "Largo" : l === -1 ? "Corto" : "-";
 const ladoCls = l => l === 1 ? "alcista" : l === -1 ? "bajista" : "";
+const ESTADOS = {abierta: "Abierta", stop: "Stop", obj2: "Objetivo 2", vencida: "Vencida"};
+let D = null, tf = "4h", chart = null;
 
 async function descifrar(env, clave) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave),
-    "PBKDF2", false, ["deriveKey"]);
-  const llave = await crypto.subtle.deriveKey(
-    {name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256"},
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+  const llave = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256"},
     base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
   const buf = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(env.iv)}, llave, b64(env.data));
   return JSON.parse(new TextDecoder().decode(buf));
@@ -91,81 +123,184 @@ function tabla(cols, filas, vacio) {
   const cuerpo = filas.map(f => "<tr>" + cols.map(c => `<td>${c[1](f)}</td>`).join("") + "</tr>").join("");
   return `<div class="tabla"><table><thead><tr>${cab}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
 }
+const medidor = (v, max) => `<div class="med"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></div>`;
+const tarjeta = (t, v, med) => `<div class="tarjeta"><small>${t}</small><b>${v}</b>${med || ""}</div>`;
 
-function pintar(d) {
-  const u = d.ultimo || {};
-  const horas = (Date.now() - new Date(d.actualizado)) / 36e5;
+/* ---------- Resumen ---------- */
+function pintarResumen() {
+  const u = D.ultimo || {};
+  const horas = (Date.now() - new Date(D.actualizado)) / 36e5;
   let h = "";
-  if (d.demo) h += `<div class="demo">Datos de ejemplo para probar la página. Los reales llegan cuando conectemos el bot.</div>`;
-  if (horas > 3) h += `<div class="aviso">Los datos tienen más de ${Math.floor(horas)} horas. Revisa que el bot siga corriendo en GitHub.</div>`;
-
-  h += `<section class="hero">
-    <p class="sesgo ${esc(u.sesgo)}">${esc((u.sesgo || "sin dato").toUpperCase())}</p>
+  if (D.demo) h += `<div class="demo">Datos de ejemplo para ver cómo luce el panel. No son reales.</div>`;
+  if (horas > 3 && !D.demo) h += `<div class="aviso">Los datos tienen más de ${Math.floor(horas)} horas. Revisa que el bot siga corriendo en GitHub.</div>`;
+  h += `<p class="sesgo ${esc(u.sesgo)}">${esc((u.sesgo || "sin dato").toUpperCase())}</p>
     <p class="sub">${esc(u.motivo)}</p>
     <p class="precio num">BTC ${num(u.precio)} <span class="sub">(cierre de 1h)</span></p>
-    <p class="sub">Actualizado: ${fecha(d.actualizado)}</p>
-  </section>`;
-
-  h += `<h2>Señal de entrada ahora</h2>`;
-  h += u.senal ? `<p>${esc(u.senal)}</p>` : `<p class="sub">Sin señal de entrada.</p>`;
-
-  h += `<h2>Indicadores</h2><div class="grid num">
-    <div><small>ADX 12h</small>${num(u.adx12)}</div>
-    <div><small>ADX 4h</small>${num(u.adx4)}</div>
-    <div><small>ADX 1h</small>${num(u.adx1)}</div>
-    <div><small>RSI 1h</small>${num(u.rsi1)}</div>
-    <div><small>Rango 4h</small>${num(u.rango_bajo)} - ${num(u.rango_alto)}</div>
-    <div><small>Funding</small>${u.funding === null || u.funding === undefined ? "-" : num(u.funding * 100, 4) + "%"}</div>
-    <div><small>OI 24h</small>${u.oi24 === null || u.oi24 === undefined ? "-" : num(u.oi24 * 100, 1) + "%"}</div>
+    <p class="sub">Actualizado: ${fecha(D.actualizado)}</p>`;
+  h += `<h2>Señal de entrada ahora</h2>` + (u.senal ? `<p>${esc(u.senal)}</p>` : `<p class="sub">Sin señal de entrada.</p>`);
+  h += `<h2>Indicadores</h2><div class="tarjetas num">
+    ${tarjeta("ADX 12h", num(u.adx12), medidor(u.adx12, 60))}
+    ${tarjeta("ADX 4h", num(u.adx4), medidor(u.adx4, 60))}
+    ${tarjeta("ADX 1h", num(u.adx1), medidor(u.adx1, 60))}
+    ${tarjeta("RSI 1h", num(u.rsi1), medidor(u.rsi1, 100))}
+    ${tarjeta("Rango 4h", num(u.rango_bajo) + " - " + num(u.rango_alto))}
+    ${tarjeta("Funding", u.funding == null ? "-" : num(u.funding * 100, 4) + "%")}
+    ${tarjeta("OI 24h", u.oi24 == null ? "-" : num(u.oi24 * 100, 1) + "%")}
   </div>`;
   if (u.avisos && u.avisos.length) h += `<p class="nota">Cuidado: ${esc(u.avisos.join(", "))}</p>`;
+  h += `<h2>Alertas abiertas</h2>` + tablaAbiertas();
+  h += `<footer>Herramienta informativa, no es asesoría financiera. El riesgo de tus decisiones es tuyo.</footer>`;
+  $("#t-resumen").innerHTML = h;
+  $("#chip").textContent = (u.sesgo || "-").toUpperCase();
+  $("#chip").className = "chip " + (u.sesgo || "");
+  $("#topPrecio").textContent = num(u.precio);
+}
 
-  h += `<h2>Operaciones abiertas (4h)</h2>` + tabla([
-    ["Variante", f => esc(f.variante)],
+function abiertas() {
+  const a = (D.abiertas || []).map(o => ({tipo: "4h " + o.variante, lado: o.lado, entrada: o.entrada,
+    stop: o.stop, obj1: null, obj2: null, desde: o.fecha_entrada}));
+  const s = (D.senales || []).filter(x => x.estado === "abierta").map(x => ({tipo: "1h", lado: x.lado,
+    entrada: x.entrada, stop: x.stop, obj1: x.obj1, obj2: x.obj2, desde: x.fecha}));
+  return a.concat(s);
+}
+function tablaAbiertas() {
+  return tabla([
+    ["Tipo", f => esc(f.tipo)],
     ["Lado", f => `<span class="${ladoCls(f.lado)}">${ladoTxt(f.lado)}</span>`],
-    ["Entrada", f => num(f.entrada)],
-    ["Stop", f => num(f.stop)],
-    ["Desde", f => fecha(f.fecha_entrada)]
-  ], d.abiertas || [], "No hay operaciones abiertas.");
+    ["Entrada", f => num(f.entrada)], ["Stop", f => num(f.stop)],
+    ["Obj. 1", f => num(f.obj1)], ["Obj. 2", f => num(f.obj2)],
+    ["Desde", f => fecha(f.desde)]
+  ], abiertas(), "No hay alertas abiertas.");
+}
 
-  h += `<div class="barra"><h2>Historial de señales (1h)</h2>
+/* ---------- Gráfico ---------- */
+function pintarGrafico() {
+  $("#t-grafico").innerHTML = `<div class="tf" id="tf">${["1h","4h","12h","1d"].map(t =>
+    `<button data-tf="${t}" class="${t === tf ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div id="caja"></div>
+    <p class="nota">Flecha verde hacia arriba: entrada larga. Flecha roja hacia abajo: entrada corta. Círculo (señal de 1h) o cuadro (operación de 4h): cierre, con su resultado en R. Líneas: entrada, stop y objetivos de lo que sigue abierto. Las señales de 1h son simulaciones, no operaciones tuyas. Hora de Colombia.</p>
+    <h2>Alertas abiertas</h2>${tablaAbiertas()}`;
+  $("#tf").addEventListener("click", e => {
+    const t = e.target.dataset.tf;
+    if (!t) return;
+    tf = t;
+    document.querySelectorAll("#tf button").forEach(b => b.classList.toggle("on", b.dataset.tf === t));
+    dibujar();
+  });
+  dibujar();
+}
+
+function dibujar() {
+  const caja = $("#caja");
+  if (chart) { chart.remove(); chart = null; }
+  caja.innerHTML = "";
+  if (typeof LightweightCharts === "undefined") {
+    caja.innerHTML = `<div class="vacio">No pude cargar la librería del gráfico. Revisa tu conexión.</div>`; return;
+  }
+  const velas = (D.velas || {})[tf] || [];
+  if (!velas.length) {
+    caja.innerHTML = `<div class="vacio">Aún no hay velas. Llegan con la próxima actualización del bot.</div>`; return;
+  }
+  const L = LightweightCharts;
+  chart = L.createChart(caja, {width: caja.clientWidth, height: caja.clientHeight,
+    layout: {background: {type: "solid", color: "#18212d"}, textColor: "#8d98a8"},
+    grid: {vertLines: {color: "#222d3b"}, horzLines: {color: "#222d3b"}},
+    rightPriceScale: {borderColor: "#2a3646"},
+    timeScale: {borderColor: "#2a3646", timeVisible: true, secondsVisible: false}});
+  const serie = chart.addCandlestickSeries({upColor: SUBE, downColor: BAJA, borderVisible: false,
+    wickUpColor: SUBE, wickDownColor: BAJA});
+  const datos = velas.map(v => ({time: v[0] - OFF, open: v[1], high: v[2], low: v[3], close: v[4]}));
+  serie.setData(datos);
+  const tiempos = datos.map(x => x.time);
+  const snap = iso => {            // vela que contiene esa fecha
+    if (!iso) return null;
+    const t = Math.floor(new Date(iso).getTime() / 1000) - OFF;
+    if (isNaN(t) || t < tiempos[0]) return null;
+    let a = 0, b = tiempos.length - 1;
+    while (a < b) { const m = (a + b + 1) >> 1; if (tiempos[m] <= t) a = m; else b = m - 1; }
+    return tiempos[a];
+  };
+  const mk = [];
+  const marca = (iso, lado, texto) => {
+    const t = snap(iso);
+    if (t !== null) mk.push({time: t, position: lado === 1 ? "belowBar" : "aboveBar",
+      color: lado === 1 ? SUBE : BAJA, shape: lado === 1 ? "arrowUp" : "arrowDown", text: texto});
+  };
+  const cierre = (iso, r, forma) => {
+    const t = snap(iso);
+    if (t !== null) mk.push({time: t, position: "inBar", color: Number(r) > 0 ? SUBE : BAJA, shape: forma, text: fmtR(r)});
+  };
+  for (const s of D.senales || []) {
+    marca(s.fecha, s.lado, "1h");
+    if (s.estado && s.estado !== "abierta") cierre(s.fecha_cierre, s.r, "circle");
+  }
+  for (const o of D.cerradas || []) {
+    marca(o.fecha_entrada, Number(o.lado), "4h " + o.variante);
+    cierre(o.fecha_salida, o.r_neto, "square");
+  }
+  for (const o of D.abiertas || []) marca(o.fecha_entrada, o.lado, "4h " + o.variante);
+  mk.sort((a, b) => a.time - b.time);
+  serie.setMarkers(mk);
+  const linea = (p, color, titulo, estilo) => {
+    if (p === null || p === undefined) return;
+    serie.createPriceLine({price: Number(p), color, lineWidth: 1, lineStyle: estilo, axisLabelVisible: true, title: titulo});
+  };
+  for (const a of abiertas()) {
+    linea(a.entrada, LADO, a.tipo + " entrada", 0);
+    linea(a.stop, BAJA, a.tipo + " stop", 2);
+    linea(a.obj1, SUBE, a.tipo + " obj1", 1);
+    linea(a.obj2, SUBE, a.tipo + " obj2", 1);
+  }
+  const n = datos.length;
+  chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - 120), to: n + 6});
+}
+window.addEventListener("resize", () => { if (chart) chart.applyOptions({width: $("#caja").clientWidth}); });
+
+/* ---------- Historial ---------- */
+function pintarHistorial() {
+  const cer = D.cerradas || [];
+  const r = cer.reduce((a, f) => a + (Number(f.r_neto) || 0), 0);
+  $("#t-historial").innerHTML = `<div class="barra"><h2>Señales de 1h</h2>
     <select id="filtro" aria-label="Filtrar señales"><option value="">Todas</option>
     <option value="1">Largos</option><option value="-1">Cortos</option></select></div>
-    <div id="senales"></div>`;
-
-  const cer = d.cerradas || [];
-  const r = cer.reduce((a, f) => a + (Number(f.r_neto) || 0), 0);
-  h += `<h2>Operaciones cerradas (4h)</h2>` + tabla([
+    <div id="senales"></div>
+    <h2>Operaciones cerradas (4h)</h2>` + tabla([
     ["Variante", f => esc(f.variante)],
     ["Lado", f => `<span class="${ladoCls(Number(f.lado))}">${ladoTxt(Number(f.lado))}</span>`],
-    ["Entrada", f => num(f.entrada)],
-    ["Salida", f => num(f.salida)],
-    ["Motivo", f => esc(f.motivo)],
-    ["Resultado (R)", f => num(f.r_neto, 2)],
-    ["Cierre", f => fecha(f.fecha_salida)]
-  ], cer, "Aún no hay operaciones cerradas.");
-  if (cer.length) h += `<p class="nota">${cer.length} operaciones, suma ${num(r, 2)} R. ${cer.length < 30 ? "Son muy pocas para sacar conclusiones." : ""} R = veces el riesgo inicial.</p>`;
-
-  h += `<footer>Herramienta informativa, no es asesoría financiera. El riesgo de tus decisiones es tuyo.</footer>`;
-  $("#panel").innerHTML = h;
-
-  const sen = d.senales || [];
-  const dibujar = () => {
+    ["Entrada", f => num(f.entrada)], ["Salida", f => num(f.salida)], ["Motivo", f => esc(f.motivo)],
+    ["Resultado (R)", f => num(f.r_neto, 2)], ["Cierre", f => fecha(f.fecha_salida)]
+  ], cer, "Aún no hay operaciones cerradas.") +
+    (cer.length ? `<p class="nota">${cer.length} operaciones, suma ${num(r, 2)} R. ${cer.length < 30 ? "Son muy pocas para sacar conclusiones." : ""} R = veces el riesgo inicial.</p>` : "");
+  const sen = D.senales || [];
+  const dib = () => {
     const v = $("#filtro").value;
     const f = sen.filter(s => !v || String(s.lado) === v).slice().reverse().slice(0, 100);
     $("#senales").innerHTML = tabla([
       ["Fecha", s => fecha(s.fecha)],
       ["Lado", s => `<span class="${ladoCls(s.lado)}">${ladoTxt(s.lado)}</span>`],
-      ["Tipo", s => esc(s.tipo)],
-      ["Confianza", s => esc(s.confianza)],
-      ["Entrada", s => num(s.entrada)],
-      ["Stop", s => num(s.stop)],
-      ["Obj. 1", s => num(s.obj1)],
-      ["Obj. 2", s => num(s.obj2)]
+      ["Tipo", s => esc(s.tipo)], ["Conf.", s => esc(s.confianza)],
+      ["Entrada", s => num(s.entrada)], ["Stop", s => num(s.stop)],
+      ["Estado", s => s.estado ? esc(ESTADOS[s.estado] || s.estado) : "-"],
+      ["Resultado", s => esc(fmtR(s.r)) || "-"]
     ], f, "Todavía no hay señales guardadas.");
   };
-  $("#filtro").addEventListener("change", dibujar);
-  dibujar();
+  $("#filtro").addEventListener("change", dib);
+  dib();
+}
+
+/* ---------- Pestañas y arranque ---------- */
+function mostrar(t) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ["resumen", "grafico", "historial"].forEach(x => $("#t-" + x).hidden = x !== t);
+  if (t === "grafico") dibujar();
+}
+document.querySelector(".tabs").addEventListener("click", e => { if (e.target.dataset.t) mostrar(e.target.dataset.t); });
+
+function iniciar(datos) {
+  D = datos;
+  $("#entrada").hidden = true;
+  $("#app").hidden = false;
+  pintarResumen(); pintarGrafico(); pintarHistorial();
 }
 
 async function entrar(clave, guardar) {
@@ -175,28 +310,55 @@ async function entrar(clave, guardar) {
     const r = await fetch("datos.enc.json?t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error();
     env = await r.json();
-  } catch (e) {
-    $("#error").textContent = "No pude cargar los datos. Intenta de nuevo en unos minutos.";
-    return;
-  }
-  try {
-    const datos = await descifrar(env, clave);
-    try { guardar ? localStorage.setItem("clave_btc", clave) : null; } catch (e) {}
-    $("#entrada").hidden = true;
-    $("#panel").hidden = false;
-    pintar(datos);
-  } catch (e) {
+  } catch (e) { $("#error").textContent = "No pude cargar los datos. Intenta de nuevo en unos minutos."; return; }
+  let datos;
+  try { datos = await descifrar(env, clave); }
+  catch (e) {
     try { localStorage.removeItem("clave_btc"); } catch (e2) {}
-    $("#error").textContent = "Contraseña incorrecta.";
+    $("#error").textContent = "Contraseña incorrecta."; return;
   }
+  try { if (guardar) localStorage.setItem("clave_btc", clave); } catch (e) {}
+  iniciar(datos);
+}
+
+/* Modo demo: agregar ?demo=1 al enlace. Datos inventados, no pasan por la contraseña. */
+function demo() {
+  let s = 7;
+  const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const fin = Math.floor(Date.now() / 3600000) * 3600, N = 1500, base = [];
+  let p = 46000;
+  for (let i = N; i >= 1; i--) {
+    const o = p, c = o * (1 + (rnd() - .5) * .012);
+    base.push([fin - i * 3600, o, Math.max(o, c) * (1 + rnd() * .003), Math.min(o, c) * (1 - rnd() * .003), c]);
+    p = c;
+  }
+  const agg = paso => { const m = new Map();
+    for (const b of base) { const k = Math.floor(b[0] / paso) * paso, g = m.get(k);
+      if (!g) m.set(k, [k, b[1], b[2], b[3], b[4]]);
+      else { g[2] = Math.max(g[2], b[2]); g[3] = Math.min(g[3], b[3]); g[4] = b[4]; } }
+    return [...m.values()].slice(-300); };
+  const iso = t => new Date(t * 1000).toISOString();
+  const sig = (i, lado, estado, r) => { const e = base[i][4], rg = e * .007;
+    return {fecha: iso(base[i][0]), lado, tipo: lado === 1 ? "retroceso (RSI bajo y rebotando)" : "ruptura de Donchian con volumen alto",
+      confianza: "MEDIA", entrada: e, stop: e - lado * rg, obj1: e + lado * 2 * rg, obj2: e + lado * 3 * rg,
+      estado, fecha_cierre: estado === "abierta" ? null : iso(base[i + 14][0]), r}; };
+  const u = base[N - 1];
+  return {demo: true, actualizado: new Date().toISOString(),
+    ultimo: {precio: u[4], sesgo: "bajista", motivo: "12h y 4h alineadas, con fuerza", adx12: 31, adx4: 24, adx1: 19,
+      rsi1: 44, rango_bajo: u[4] * .96, rango_alto: u[4] * 1.04, funding: .0001, oi24: .021, avisos: [], senal: null},
+    velas: {"1h": base.slice(-300), "4h": agg(14400), "12h": agg(43200), "1d": agg(86400)},
+    abiertas: [{variante: "B", lado: 1, entrada: base[N - 40][4], stop: base[N - 40][4] * .94, fecha_entrada: iso(base[N - 40][0])}],
+    senales: [sig(N - 420, 1, "obj2", 3), sig(N - 300, -1, "stop", -1), sig(N - 180, 1, "obj2", 3),
+      sig(N - 90, -1, "stop", -1), sig(N - 6, 1, "abierta", null)],
+    cerradas: [{variante: "A", lado: "-1", fecha_entrada: iso(base[N - 260][0]), fecha_salida: iso(base[N - 150][0]),
+      entrada: base[N - 260][4], salida: base[N - 150][4], motivo: "canal", r_neto: "0.7"}]};
 }
 
 $("#entrar").addEventListener("click", () => entrar($("#clave").value, $("#recordar").checked));
 $("#clave").addEventListener("keydown", e => { if (e.key === "Enter") $("#entrar").click(); });
-try {
-  const g = localStorage.getItem("clave_btc");
-  if (g) entrar(g, true);
-} catch (e) {}
+if (new URLSearchParams(location.search).has("demo")) iniciar(demo());
+else { try { const g = localStorage.getItem("clave_btc"); if (g) entrar(g, true); } catch (e) {} }
 </script>
 </body>
 </html>
