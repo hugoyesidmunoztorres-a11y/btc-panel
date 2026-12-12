@@ -108,6 +108,10 @@ const ladoTxt = l => l === 1 ? "Largo" : l === -1 ? "Corto" : "-";
 const ladoCls = l => l === 1 ? "alcista" : l === -1 ? "bajista" : "";
 const ESTADOS = {abierta: "Abierta", stop: "Stop", obj2: "Objetivo 2", vencida: "Vencida"};
 let D = null, tf = "4h", chart = null;
+window.addEventListener("error", e => {
+  const x = $("#error");
+  if (x && !$("#entrada").hidden) x.textContent = "Error: " + e.message;
+});
 
 async function descifrar(env, clave) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
@@ -187,10 +191,14 @@ function pintarGrafico() {
     document.querySelectorAll("#tf button").forEach(b => b.classList.toggle("on", b.dataset.tf === t));
     dibujar();
   });
-  dibujar();
 }
 
 function dibujar() {
+  try { dibujarGrafico(); }
+  catch (e) { const c = $("#caja"); if (c) c.innerHTML = `<div class="vacio">Error al dibujar el gráfico: ${esc(e.message)}</div>`; }
+}
+
+function dibujarGrafico() {
   const caja = $("#caja");
   if (chart) { chart.remove(); chart = null; }
   caja.innerHTML = "";
@@ -300,7 +308,11 @@ function iniciar(datos) {
   D = datos;
   $("#entrada").hidden = true;
   $("#app").hidden = false;
-  pintarResumen(); pintarGrafico(); pintarHistorial();
+  for (const f of [pintarResumen, pintarGrafico, pintarHistorial]) {
+    try { f(); } catch (e) {
+      $("#app main").insertAdjacentHTML("afterbegin", `<div class="aviso">Error en ${f.name}: ${esc(e.message)}</div>`);
+    }
+  }
 }
 
 async function entrar(clave, guardar) {
@@ -357,7 +369,9 @@ function demo() {
 
 $("#entrar").addEventListener("click", () => entrar($("#clave").value, $("#recordar").checked));
 $("#clave").addEventListener("keydown", e => { if (e.key === "Enter") $("#entrar").click(); });
-if (new URLSearchParams(location.search).has("demo")) iniciar(demo());
+if (new URLSearchParams(location.search).has("demo")) {
+  try { iniciar(demo()); } catch (e) { $("#error").textContent = "Error en el modo demo: " + e.message; }
+}
 else { try { const g = localStorage.getItem("clave_btc"); if (g) entrar(g, true); } catch (e) {} }
 </script>
 </body>
