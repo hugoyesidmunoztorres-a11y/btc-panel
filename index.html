@@ -18,7 +18,7 @@ h2{font-size:.95rem;font-weight:600;margin:28px 0 10px;color:var(--tenue);letter
 #entrada{max-width:340px;margin:18vh auto 0;padding:0 16px}
 #entrada h1{font-size:1.4rem;margin:0 0 6px}
 #entrada p{color:var(--tenue);margin:0 0 16px}
-input[type=password]{width:100%;padding:12px;border-radius:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:inherit}
+input[type=password],input[type=number]{width:100%;padding:12px;border-radius:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:inherit}
 button{font:inherit;cursor:pointer}
 #entrar{margin-top:12px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--texto);color:var(--fondo);font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lado);outline-offset:2px}
@@ -57,6 +57,10 @@ select{background:var(--panel);color:var(--texto);border:1px solid var(--linea);
 .tf button{background:var(--panel);border:1px solid var(--linea);color:var(--tenue);border-radius:8px;padding:6px 14px;font-weight:600}
 .tf button.on{color:var(--fondo);background:var(--texto);border-color:var(--texto)}
 #caja{height:min(62vh,440px);min-height:300px;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:var(--panel)}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
+.campos label{display:block;color:var(--tenue);font-size:.8rem}
+.campos input{margin-top:4px}
+.sim{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:2px 14px 12px;margin-top:20px}
 footer{margin-top:40px;color:var(--tenue);font-size:.85rem}
 [hidden]{display:none!important}
 </style>
@@ -104,6 +108,7 @@ const fecha = f => {
     month: "short", hour: "2-digit", minute: "2-digit", hour12: false});
 };
 const fmtR = r => (r === null || r === undefined || r === "" || isNaN(r)) ? "" : (Number(r) > 0 ? "+" : "") + num(r, 1) + "R";
+const masHora = iso => { const t = new Date(iso).getTime(); return isNaN(t) ? iso : new Date(t + 3600000).toISOString(); };
 const ladoTxt = l => l === 1 ? "Largo" : l === -1 ? "Corto" : "-";
 const ladoCls = l => l === 1 ? "alcista" : l === -1 ? "bajista" : "";
 const ESTADOS = {abierta: "Abierta", stop: "Stop", obj2: "Objetivo 2", vencida: "Vencida"};
@@ -164,7 +169,7 @@ function abiertas() {
   const a = (D.abiertas || []).map(o => ({tipo: "4h " + o.variante, lado: o.lado, entrada: o.entrada,
     stop: o.stop, obj1: null, obj2: null, desde: o.fecha_entrada}));
   const s = (D.senales || []).filter(x => x.estado === "abierta").map(x => ({tipo: "1h", lado: x.lado,
-    entrada: x.entrada, stop: x.stop, obj1: x.obj1, obj2: x.obj2, desde: x.fecha}));
+    entrada: x.entrada, stop: x.stop, obj1: x.obj1, obj2: x.obj2, desde: masHora(x.fecha)}));
   return a.concat(s);
 }
 function tablaAbiertas() {
@@ -182,6 +187,7 @@ function pintarGrafico() {
   $("#t-grafico").innerHTML = `<div class="tf" id="tf">${["1h","4h","12h","1d"].map(t =>
     `<button data-tf="${t}" class="${t === tf ? "on" : ""}">${t}</button>`).join("")}</div>
     <div id="caja"></div>
+    <p id="detalle" class="nota"></p>
     <p class="nota">Flecha verde hacia arriba: entrada larga. Flecha roja hacia abajo: entrada corta. Círculo (señal de 1h) o cuadro (operación de 4h): cierre, con su resultado en R. Líneas: entrada, stop y objetivos de lo que sigue abierto. Las señales de 1h son simulaciones, no operaciones tuyas. Hora de Colombia.</p>
     <h2>Alertas abiertas</h2>${tablaAbiertas()}`;
   $("#tf").addEventListener("click", e => {
@@ -191,6 +197,26 @@ function pintarGrafico() {
     document.querySelectorAll("#tf button").forEach(b => b.classList.toggle("on", b.dataset.tf === t));
     dibujar();
   });
+}
+
+function dibujar() {
+  try { dibujarGrafico(); }
+  catch (e) { const c = $("#caja"); if (c) c.innerHTML = `<div class="vacio">Error al dibujar el gráfico: ${esc(e.message)}</div>`; }
+}
+
+function operaciones() {
+  const l = [];
+  (D.senales || []).forEach((s, i) => {
+    const cer = s.estado && s.estado !== "abierta" && s.estado !== "sin dato";
+    l.push({id: "s" + i, tipo: "1h", lado: s.lado, fEnt: s.fecha, hEnt: masHora(s.fecha), pEnt: s.entrada,
+      fSal: cer ? s.fecha_cierre : null, pSal: cer ? s.precio_cierre : null, r: cer ? s.r : null});
+  });
+  (D.cerradas || []).forEach((o, i) => l.push({id: "c" + i, tipo: "4h " + o.variante, lado: Number(o.lado),
+    fEnt: o.fecha_entrada, hEnt: o.fecha_entrada, pEnt: Number(o.entrada), fSal: o.fecha_salida,
+    pSal: Number(o.salida), r: Number(o.r_neto)}));
+  (D.abiertas || []).forEach((o, i) => l.push({id: "a" + i, tipo: "4h " + o.variante, lado: o.lado,
+    fEnt: o.fecha_entrada, hEnt: o.fecha_entrada, pEnt: o.entrada, fSal: null, pSal: null, r: null}));
+  return l;
 }
 
 function dibujar() {
@@ -229,27 +255,58 @@ function dibujarGrafico() {
     while (a < b) { const m = (a + b + 1) >> 1; if (tiempos[m] <= t) a = m; else b = m - 1; }
     return tiempos[a];
   };
-  const mk = [];
-  const marca = (iso, lado, texto) => {
-    const t = snap(iso);
-    if (t !== null) mk.push({time: t, position: lado === 1 ? "belowBar" : "aboveBar",
-      color: lado === 1 ? SUBE : BAJA, shape: lado === 1 ? "arrowUp" : "arrowDown", text: texto});
+  const ops = operaciones().map(o => ({...o, tEnt: snap(o.fEnt), tSal: snap(o.fSal)}));
+  const SD = "rgba(79,195,161,.3)", BD = "rgba(238,123,99,.3)";
+  const col = (lado, dim) => lado === 1 ? (dim ? SD : SUBE) : (dim ? BD : BAJA);
+  const colR = (r, dim) => Number(r) > 0 ? (dim ? SD : SUBE) : (dim ? BD : BAJA);
+  const armar = sel => {            // marcas; si hay seleccion, las demas se atenuan
+    const hay = sel.size > 0, mk = [];
+    for (const o of ops) {
+      const on = sel.has(o.id), dim = hay && !on, tam = on ? 2 : 1;
+      if (o.tEnt !== null) mk.push({time: o.tEnt, position: o.lado === 1 ? "belowBar" : "aboveBar",
+        color: on ? LADO : col(o.lado, dim), shape: o.lado === 1 ? "arrowUp" : "arrowDown",
+        text: dim ? "" : o.tipo, size: tam});
+      if (o.tSal !== null) mk.push({time: o.tSal, position: "inBar", color: on ? LADO : colR(o.r, dim),
+        shape: o.tipo.startsWith("1h") ? "circle" : "square", text: dim ? "" : fmtR(o.r), size: tam});
+    }
+    return mk.sort((a, b) => a.time - b.time);
   };
-  const cierre = (iso, r, forma) => {
-    const t = snap(iso);
-    if (t !== null) mk.push({time: t, position: "inBar", color: Number(r) > 0 ? SUBE : BAJA, shape: forma, text: fmtR(r)});
+  let unidas = [];
+  const unir = sel => {             // linea punteada entrada -> salida
+    unidas.forEach(x => chart.removeSeries(x)); unidas = [];
+    for (const o of ops) {
+      if (!sel.has(o.id) || o.tEnt === null || o.tSal === null || o.tEnt >= o.tSal || o.pEnt == null || o.pSal == null) continue;
+      const x = chart.addLineSeries({color: LADO, lineWidth: 2, lineStyle: 2, priceLineVisible: false,
+        lastValueVisible: false, crosshairMarkerVisible: false});
+      x.setData([{time: o.tEnt, value: o.pEnt}, {time: o.tSal, value: o.pSal}]);
+      unidas.push(x);
+    }
   };
-  for (const s of D.senales || []) {
-    marca(s.fecha, s.lado, "1h");
-    if (s.estado && s.estado !== "abierta") cierre(s.fecha_cierre, s.r, "circle");
-  }
-  for (const o of D.cerradas || []) {
-    marca(o.fecha_entrada, Number(o.lado), "4h " + o.variante);
-    cierre(o.fecha_salida, o.r_neto, "square");
-  }
-  for (const o of D.abiertas || []) marca(o.fecha_entrada, o.lado, "4h " + o.variante);
-  mk.sort((a, b) => a.time - b.time);
-  serie.setMarkers(mk);
+  const detalle = sel => {
+    const el = $("#detalle"); if (!el) return;
+    const l = ops.filter(o => sel.has(o.id));
+    el.innerHTML = l.length ? l.map(o => `<b class="${ladoCls(o.lado)}">${ladoTxt(o.lado)} ${esc(o.tipo)}</b>: entrada ${fecha(o.hEnt)} a ${num(o.pEnt)}` +
+      (o.fSal ? ` → salida ${fecha(o.fSal)} a ${num(o.pSal)} (${esc(fmtR(o.r))})` : " → sigue abierta")).join("<br>")
+      : "Toca una vela con flecha o marca para iluminar la entrada y la salida de esa operación.";
+  };
+  let fijo = new Set(), pasando = new Set();
+  const buscar = t => new Set(t == null ? [] : ops.filter(o => o.tEnt === t || o.tSal === t).map(o => o.id));
+  const igual = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+  const aplicar = () => {
+    const sel = fijo.size ? fijo : pasando;
+    serie.setMarkers(armar(sel)); unir(sel); detalle(sel);
+  };
+  chart.subscribeCrosshairMove(p => {
+    const n = buscar(p && p.time !== undefined ? p.time : null);
+    if (igual(n, pasando)) return;
+    pasando = n;
+    if (!fijo.size) aplicar();
+  });
+  chart.subscribeClick(p => {
+    const n = buscar(p && p.time !== undefined ? p.time : null);
+    fijo = n.size && !igual(n, fijo) ? n : new Set();
+    pasando = n; aplicar();
+  });
   const linea = (p, color, titulo, estilo) => {
     if (p === null || p === undefined) return;
     serie.createPriceLine({price: Number(p), color, lineWidth: 1, lineStyle: estilo, axisLabelVisible: true, title: titulo});
@@ -260,41 +317,92 @@ function dibujarGrafico() {
     linea(a.obj1, SUBE, a.tipo + " obj1", 1);
     linea(a.obj2, SUBE, a.tipo + " obj2", 1);
   }
+  aplicar();
   const n = datos.length;
   chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - 120), to: n + 6});
 }
 window.addEventListener("resize", () => { if (chart) chart.applyOptions({width: $("#caja").clientWidth}); });
 
-/* ---------- Historial ---------- */
+/* ---------- Historial y simulador en USDT ---------- */
+const MMR = 0.004;                       // margen de mantenimiento aproximado (BTC, tramo bajo)
+const SIM = {monto: 100, apal: 5, com: 0.05};
+try { Object.assign(SIM, JSON.parse(localStorage.getItem("sim_btc") || "{}")); } catch (e) {}
+
+function simular(lado, ent, sal, stop, abierta) {
+  if (![lado, ent, sal].every(x => x !== null && x !== undefined && !isNaN(x)) || !ent) return null;
+  const L = SIM.apal, M = SIM.monto, c = SIM.com / 100, N = M * L;
+  const liqPx = lado === 1 ? ent * (1 - 1 / L + MMR) : ent * (1 + 1 / L - MMR);
+  const liq = abierta ? (lado === 1 ? sal <= liqPx : sal >= liqPx)
+    : (stop != null && !isNaN(stop) && (lado === 1 ? liqPx >= stop : liqPx <= stop));
+  const feeE = N * c;
+  if (liq) return {neto: -M, com: feeE, liq: true, abierta};
+  const feeS = N * (sal / ent) * c;
+  return {neto: Math.max(-M, N * lado * (sal - ent) / ent - feeE - feeS), com: feeE + feeS, liq: false, abierta};
+}
+const celdaUSDT = r => !r ? "-" : `<span class="${r.neto >= 0 ? "alcista" : "bajista"}">${r.neto >= 0 ? "+" : ""}${num(r.neto, 2)}</span>` +
+  (r.liq ? " ⚠" : "") + (r.abierta ? " <small>(sin realizar)</small>" : "");
+const resumen = rs => {
+  const c = rs.filter(x => x && !x.abierta), a = rs.filter(x => x && x.abierta);
+  const sum = (l, k) => l.reduce((t, x) => t + x[k], 0);
+  return `<p class="nota">Realizado: <b>${num(sum(c, "neto"), 2)} USDT</b> en ${c.length} cerradas | Comisiones pagadas: ${num(sum(c, "com"), 2)} USDT | Sin realizar (abiertas): ${num(sum(a, "neto"), 2)} USDT</p>`;
+};
+
 function pintarHistorial() {
-  const cer = D.cerradas || [];
-  const r = cer.reduce((a, f) => a + (Number(f.r_neto) || 0), 0);
-  $("#t-historial").innerHTML = `<div class="barra"><h2>Señales de 1h</h2>
+  $("#t-historial").innerHTML = `<div class="sim"><h2>Simulador en USDT</h2><div class="campos">
+    <label>Monto propio (USDT)<input id="s-monto" type="number" min="1" step="any"></label>
+    <label>Apalancamiento (x)<input id="s-apal" type="number" min="1" max="125" step="1"></label>
+    <label>Comisión por lado (%)<input id="s-com" type="number" min="0" step="0.01"></label></div>
+    <p class="nota">Posición = monto x apalancamiento. Resultado = lo que habría ganado o perdido tras comisiones de entrada y salida. No incluye funding ni deslizamiento. Las señales de 1h se simulan entrando al cierre de la vela y saliendo justo en el stop o el objetivo. ⚠ = con ese apalancamiento la liquidación (cálculo aproximado) llegaría antes que el stop y se pierde el monto. Orientativo, no es un resultado real.</p></div>
+    <div class="barra"><h2>Señales de 1h</h2>
     <select id="filtro" aria-label="Filtrar señales"><option value="">Todas</option>
     <option value="1">Largos</option><option value="-1">Cortos</option></select></div>
     <div id="senales"></div>
-    <h2>Operaciones cerradas (4h)</h2>` + tabla([
-    ["Variante", f => esc(f.variante)],
-    ["Lado", f => `<span class="${ladoCls(Number(f.lado))}">${ladoTxt(Number(f.lado))}</span>`],
-    ["Entrada", f => num(f.entrada)], ["Salida", f => num(f.salida)], ["Motivo", f => esc(f.motivo)],
-    ["Resultado (R)", f => num(f.r_neto, 2)], ["Cierre", f => fecha(f.fecha_salida)]
-  ], cer, "Aún no hay operaciones cerradas.") +
-    (cer.length ? `<p class="nota">${cer.length} operaciones, suma ${num(r, 2)} R. ${cer.length < 30 ? "Son muy pocas para sacar conclusiones." : ""} R = veces el riesgo inicial.</p>` : "");
-  const sen = D.senales || [];
-  const dib = () => {
-    const v = $("#filtro").value;
-    const f = sen.filter(s => !v || String(s.lado) === v).slice().reverse().slice(0, 100);
-    $("#senales").innerHTML = tabla([
-      ["Fecha", s => fecha(s.fecha)],
-      ["Lado", s => `<span class="${ladoCls(s.lado)}">${ladoTxt(s.lado)}</span>`],
-      ["Tipo", s => esc(s.tipo)], ["Conf.", s => esc(s.confianza)],
-      ["Entrada", s => num(s.entrada)], ["Stop", s => num(s.stop)],
-      ["Estado", s => s.estado ? esc(ESTADOS[s.estado] || s.estado) : "-"],
-      ["Resultado", s => esc(fmtR(s.r)) || "-"]
-    ], f, "Todavía no hay señales guardadas.");
+    <h2>Operaciones de 4h</h2><div id="ops4"></div>`;
+  $("#s-monto").value = SIM.monto; $("#s-apal").value = SIM.apal; $("#s-com").value = SIM.com;
+  const leer = () => {
+    SIM.monto = Math.max(1, Number($("#s-monto").value) || 100);
+    SIM.apal = Math.min(125, Math.max(1, Number($("#s-apal").value) || 1));
+    SIM.com = Math.max(0, Number($("#s-com").value) || 0);
+    try { localStorage.setItem("sim_btc", JSON.stringify(SIM)); } catch (e) {}
+    dibujarTablas();
   };
-  $("#filtro").addEventListener("change", dib);
-  dib();
+  ["#s-monto", "#s-apal", "#s-com"].forEach(i => $(i).addEventListener("input", leer));
+  $("#filtro").addEventListener("change", dibujarTablas);
+  dibujarTablas();
+}
+
+function dibujarTablas() {
+  const px = D.ultimo && D.ultimo.precio, v = $("#filtro").value;
+  const sen = (D.senales || []).filter(s => !v || String(s.lado) === v).slice().reverse().slice(0, 100).map(s => {
+    const ab = s.estado === "abierta", ok = ab || (s.estado && s.estado !== "sin dato");
+    return {...s, usdt: ok ? simular(s.lado, s.entrada, ab ? px : s.precio_cierre, s.stop, ab) : null};
+  });
+  $("#senales").innerHTML = tabla([
+    ["Hora de la señal", s => fecha(masHora(s.fecha))],
+    ["Lado", s => `<span class="${ladoCls(s.lado)}">${ladoTxt(s.lado)}</span>`],
+    ["Tipo", s => esc(s.tipo)], ["Conf.", s => esc(s.confianza)],
+    ["Entrada", s => num(s.entrada)], ["Stop", s => num(s.stop)],
+    ["Estado", s => s.estado ? esc(ESTADOS[s.estado] || s.estado) : "-"],
+    ["Cierre (vela)", s => s.fecha_cierre ? fecha(s.fecha_cierre) : "-"],
+    ["Resultado", s => esc(fmtR(s.r)) || "-"],
+    ["USDT", s => celdaUSDT(s.usdt)]
+  ], sen, "Todavía no hay señales guardadas.") + (sen.length ? resumen(sen.map(s => s.usdt)) : "");
+
+  const cer = (D.cerradas || []).map(f => ({v: f.variante, lado: Number(f.lado), fEnt: f.fecha_entrada, ent: Number(f.entrada),
+    sal: Number(f.salida), motivo: f.motivo, r: f.r_neto, fSal: f.fecha_salida, abierta: false, stop: Number(f.stop)}));
+  const abi = (D.abiertas || []).map(o => ({v: o.variante, lado: o.lado, fEnt: o.fecha_entrada, ent: o.entrada,
+    sal: null, motivo: "abierta", r: null, fSal: null, abierta: true, stop: o.stop}));
+  const ops4 = abi.concat(cer.slice().reverse()).map(o => ({...o, usdt: simular(o.lado, o.ent, o.abierta ? px : o.sal, o.stop, o.abierta)}));
+  const rTot = cer.reduce((t, f) => t + (Number(f.r) || 0), 0);
+  $("#ops4").innerHTML = tabla([
+    ["Variante", o => esc(o.v)],
+    ["Lado", o => `<span class="${ladoCls(o.lado)}">${ladoTxt(o.lado)}</span>`],
+    ["Apertura", o => fecha(o.fEnt)], ["Entrada", o => num(o.ent)],
+    ["Salida", o => o.abierta ? "-" : num(o.sal)], ["Motivo", o => esc(o.motivo)],
+    ["R", o => o.abierta ? "-" : num(o.r, 2)], ["Cierre", o => o.fSal ? fecha(o.fSal) : "-"],
+    ["USDT", o => celdaUSDT(o.usdt)]
+  ], ops4, "Aún no hay operaciones de 4h.") + (ops4.length ? resumen(ops4.map(o => o.usdt)) : "") +
+    (cer.length ? `<p class="nota">${cer.length} cerradas, suma ${num(rTot, 2)} R. ${cer.length < 30 ? "Son muy pocas para sacar conclusiones." : ""} R = veces el riesgo inicial.</p>` : "");
 }
 
 /* ---------- Pestañas y arranque ---------- */
@@ -355,7 +463,8 @@ function demo() {
   const sig = (i, lado, estado, r) => { const e = base[i][4], rg = e * .007;
     return {fecha: iso(base[i][0]), lado, tipo: lado === 1 ? "retroceso (RSI bajo y rebotando)" : "ruptura de Donchian con volumen alto",
       confianza: "MEDIA", entrada: e, stop: e - lado * rg, obj1: e + lado * 2 * rg, obj2: e + lado * 3 * rg,
-      estado, fecha_cierre: estado === "abierta" ? null : iso(base[i + 14][0]), r}; };
+      estado, fecha_cierre: estado === "abierta" ? null : iso(base[i + 14][0]), r,
+      precio_cierre: estado === "stop" ? e - lado * rg : estado === "obj2" ? e + lado * 3 * rg : null}; };
   const u = base[N - 1];
   return {demo: true, actualizado: new Date().toISOString(),
     ultimo: {precio: u[4], sesgo: "bajista", motivo: "12h y 4h alineadas, con fuerza", adx12: 31, adx4: 24, adx1: 19,
