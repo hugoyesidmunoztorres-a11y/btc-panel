@@ -210,19 +210,20 @@ function dibujarGrafico() {
     caja.innerHTML = `<div class="vacio">Aún no hay velas. Llegan con la próxima actualización del bot.</div>`; return;
   }
   const L = LightweightCharts;
+  const off = tf === "1d" ? 0 : OFF;   // 1d: dia UTC; el resto: hora de Colombia
   chart = L.createChart(caja, {width: caja.clientWidth, height: caja.clientHeight,
     layout: {background: {type: "solid", color: "#18212d"}, textColor: "#8d98a8"},
     grid: {vertLines: {color: "#222d3b"}, horzLines: {color: "#222d3b"}},
     rightPriceScale: {borderColor: "#2a3646"},
-    timeScale: {borderColor: "#2a3646", timeVisible: true, secondsVisible: false}});
+    timeScale: {borderColor: "#2a3646", timeVisible: tf !== "1d", secondsVisible: false}});
   const serie = chart.addCandlestickSeries({upColor: SUBE, downColor: BAJA, borderVisible: false,
     wickUpColor: SUBE, wickDownColor: BAJA});
-  const datos = velas.map(v => ({time: v[0] - OFF, open: v[1], high: v[2], low: v[3], close: v[4]}));
+  const datos = velas.map(v => ({time: v[0] - off, open: v[1], high: v[2], low: v[3], close: v[4]}));
   serie.setData(datos);
   const tiempos = datos.map(x => x.time);
   const snap = iso => {            // vela que contiene esa fecha
     if (!iso) return null;
-    const t = Math.floor(new Date(iso).getTime() / 1000) - OFF;
+    const t = Math.floor(new Date(iso).getTime() / 1000) - off;
     if (isNaN(t) || t < tiempos[0]) return null;
     let a = 0, b = tiempos.length - 1;
     while (a < b) { const m = (a + b + 1) >> 1; if (tiempos[m] <= t) a = m; else b = m - 1; }
